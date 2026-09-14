@@ -443,7 +443,8 @@
   ],
   "z-index": [
     {"name": "positive layer", "color": "#008000", "width": 200, "height": 100},
-    {"name": "negative layer", "color": "#ffa500", "width": 260, "height": 110}
+    {"name": "negative layer", "color": "#ffa500", "width": 260, "height": 110},
+    {"name": "text hidden under overlay", "color": "#800080", "width": 300, "height": 100}
   ],
   "computed-insets": [
     {"name": "static insets default to auto", "color": "#2f9e44", "x": 20, "y": 20, "width": 40, "height": 20},
