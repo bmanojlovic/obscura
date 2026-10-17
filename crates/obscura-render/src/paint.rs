@@ -21361,4 +21361,38 @@ mod tests {
             );
         }
     }
+
+    #[test]
+    fn form_control_text_is_clipped_to_its_padding_box() {
+        let tree = parse_html(
+            r#"<html><body style="margin:0;background:white">
+                <input id="tiny" readonly disabled value="Whole country"
+                       style="position:absolute;left:12px;top:20px;width:1px;height:1px;
+                              padding:0;border-width:0;opacity:.6">
+            </body></html>"#,
+        );
+        let mut resources = RenderResourceCache::default();
+        let prepared =
+            prepare_dom(&tree, (260.0, 80.0), None, &mut resources).expect("tiny input layout");
+        let tiny = tree.get_element_by_id("tiny").unwrap();
+        let rect = prepared.layout.rects[&tiny];
+        assert_eq!((rect.width, rect.height), (1.0, 1.0), "{rect:?}");
+        let pixmap = paint_dom(&tree, (260.0, 80.0), None).expect("pixmap");
+        for y in 0..60 {
+            for x in 0..240 {
+                if (rect.x..rect.x + rect.width).contains(&(x as f32))
+                    && (rect.y..rect.y + rect.height).contains(&(y as f32))
+                {
+                    continue;
+                }
+                let pixel = pixmap.pixel(x, y).expect("pixel in bounds");
+                assert!(
+                    pixel.red() > 200 && pixel.green() > 200 && pixel.blue() > 200,
+                    "input value leaked outside its 1x1 content box at ({x}, {y}): {:?}",
+                    (pixel.red(), pixel.green(), pixel.blue())
+                );
+            }
+        }
+    }
+
 }
