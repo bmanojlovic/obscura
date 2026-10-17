@@ -803,6 +803,24 @@ impl RenderResourceCache {
         }
     }
 
+    /// Cache-only decoded pixels of one `<img>` for use as a Canvas 2D image
+    /// source (`drawImage`, `createImageBitmap`). Returns straight-alpha RGBA
+    /// at the resource's natural pixel size. Never opens a request: callers
+    /// only ask once the element reports a completed load.
+    pub fn cached_image_element_rgba(
+        &self,
+        tree: &DomTree,
+        id: obscura_dom::tree::NodeId,
+        viewport: (f32, f32),
+        base_url: Option<&str>,
+    ) -> Option<(u32, u32, Vec<u8>)> {
+        const MAX_CANVAS_SOURCE_BYTES: usize = 64 * 1024 * 1024;
+        let (src, _) = resolve_img_url(tree, id, viewport)?;
+        let resolved_url = resolve_resource_url(&src, base_url)?;
+        let bytes = self.cached_image_bytes(&resolved_url, image_request_profile(tree, id))?;
+        image_rgba8(&bytes, MAX_CANVAS_SOURCE_BYTES)
+    }
+
     /// Cache-only poster selection for one live `<video>`. Poster images use
     /// the element's media CORS settings and the same page-owned image cache as
     /// ordinary replaced images; they do not imply that any video frame has
